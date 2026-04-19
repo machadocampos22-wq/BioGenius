@@ -1,0 +1,23 @@
+{
+  "name": "biogenius-ai",
+  "version": "1.0.0",
+  "description": "SaaS de geração de bio profissional com IA",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod",
+    "deploy:preview": "vercel"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.36.3",
+    "@vercel/kv": "^3.0.0",
+    "bcryptjs": "^2.4.3",
+    "stripe": "^17.7.0"
+  },
+  "devDependencies": {
+    "vercel": "^41.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

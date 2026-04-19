@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "src/index.html", "use": "@vercel/static" },
+    { "src": "src/api/*.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/src/api/index.js" },
+    { "src": "/(.*)", "dest": "/src/index.html" }
+  ],
+  "env": {
+    "ANTHROPIC_API_KEY": "@anthropic_api_key",
+    "STRIPE_SECRET_KEY": "@stripe_secret_key",
+    "STRIPE_WEBHOOK_SECRET": "@stripe_webhook_secret",
+    "STRIPE_PUBLIC_KEY": "@stripe_public_key",
+    "PRICE_PRO_ID": "@price_pro_id",
+    "PRICE_BIZ_ID": "@price_biz_id",
+    "FRONTEND_URL": "@frontend_url",
+    "KV_REST_API_URL": "@kv_rest_api_url",
+    "KV_REST_API_TOKEN": "@kv_rest_api_token"
+  }
+}

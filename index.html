@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioGenius AI — Gerador de Bio Profissional com IA</title>
+<meta name="description" content="Crie bios profissionais incríveis para LinkedIn, Instagram e mais em segundos com IA. Grátis para começar.">
+<meta property="og:title" content="BioGenius AI — Bio profissional em segundos">
+<meta property="og:description" content="IA que escreve sua bio perfeita para qualquer plataforma. Experimente grátis.">
+<meta property="og:type" content="website">
+<!-- Stripe.js -->
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0A0A0F;--surface:#13131A;--surface2:#1C1C26;--border:#2A2A38;
+  --accent:#7C5CFC;--accent2:#C77DFF;--gold:#F5C542;--green:#3DD68C;
+  --text:#F0EFF8;--muted:#8884A0;--danger:#FF6B6B;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+.container{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid var(--border)}
+.logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero{padding:80px 0 60px;text-align:center}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(61,214,140,.08);border:1px solid rgba(61,214,140,.2);color:var(--green);font-size:12px;font-weight:500;padding:6px 16px;border-radius:20px;margin-bottom:28px}
+.hero-pill::before{content:'';width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(38px,6vw,68px);font-weight:800;line-height:1.05;margin-bottom:20px}
+h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2) 50%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 40px;line-height:1.6;font-weight:300}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:14px 28px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s;box-shadow:0 4px 24px rgba(124,92,252,.4)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(124,92,252,.5)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);padding:14px 28px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:60px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:80px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:13px;color:var(--muted);margin-top:4px}
+.app-wrapper{background:var(--surface);border:1px solid var(--border);border-radius:24px;overflow:hidden;margin-bottom:80px}
+.app-header{background:var(--surface2);padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%}
+.app-body{padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.input-group{margin-bottom:16px}
+.input-label{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.input-field{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border .2s}
+.input-field:focus{border-color:var(--accent)}
+select.input-field{cursor:pointer}
+.tone-selector{display:flex;gap:8px;margin-bottom:16px}
+.tone-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:13px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.tone-btn.active{background:rgba(124,92,252,.15);border-color:var(--accent);color:var(--accent2)}
+.generate-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;padding:12px;border-radius:10px;color:#fff;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;margin-top:4px}
+.generate-btn:hover{opacity:.9;transform:translateY(-1px)}
+.generate-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.output-panel{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:20px;min-height:260px}
+.output-placeholder{color:var(--muted);font-size:14px;font-style:italic;text-align:center;padding-top:60px}
+.output-text{font-size:14px;line-height:1.8;color:var(--text);white-space:pre-wrap;display:none}
+.output-actions{display:flex;gap:8px;margin-top:12px;display:none}
+.output-btn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.output-btn:hover{border-color:var(--accent);color:var(--accent)}
+.output-btn.gold{border-color:rgba(245,197,66,.3);color:var(--gold)}
+.loading-dots{display:none;text-align:center;padding-top:60px}
+.loading-dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin:0 3px;animation:bounce .8s infinite}
+.loading-dots span:nth-child(2){animation-delay:.15s}
+.loading-dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-8px)}}
+.uses-bar{background:var(--border);border-radius:4px;height:4px;margin-top:8px;overflow:hidden}
+.uses-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .3s}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;position:relative;transition:transform .2s}
+.plan-card:hover{transform:translateY(-4px)}
+.plan-card.featured{border-color:var(--accent);background:rgba(124,92,252,.05)}
+.featured-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:11px;font-weight:600;padding:4px 14px;border-radius:20px;white-space:nowrap}
+.plan-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px}
+.plan-price{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;margin:12px 0 4px}
+.plan-price span{font-size:14px;font-weight:400;color:var(--muted)}
+.plan-desc{font-size:13px;color:var(--muted);margin-bottom:20px}
+.plan-features{list-style:none;margin-bottom:24px}
+.plan-features li{font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:center;color:var(--muted)}
+.plan-features li::before{content:'✓';color:var(--green);font-weight:600;flex-shrink:0}
+.plan-features li.locked::before{content:'⊘';color:var(--border)}
+.plan-features li.locked{opacity:.5}
+.plan-cta{width:100%;padding:12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.plan-cta.outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.plan-cta.outline:hover{border-color:var(--accent);color:var(--accent)}
+.plan-cta.filled{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff}
+.plan-cta.gold-cta{background:linear-gradient(135deg,#F5C542,#E8A020);border:none;color:#1a1200;font-weight:600}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:32px;max-width:460px;width:90%;position:relative;max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;top:16px;right:16px;background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+.modal h3{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--muted);margin-bottom:20px}
+.modal-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;outline:none;margin-bottom:12px;font-family:'DM Sans',sans-serif;transition:border .2s}
+.modal-input:focus{border-color:var(--accent)}
+.modal-submit{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;padding:14px;border-radius:10px;color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s}
+.modal-submit:hover{opacity:.9}
+.modal-submit:disabled{opacity:.5;cursor:not-allowed}
+#card-element{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+#card-errors{color:var(--danger);font-size:13px;margin-bottom:12px;display:none}
+.stripe-badge{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 20px;font-size:14px;z-index:200;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(61,214,140,.3);color:var(--green)}
+.section-label{font-size:12px;font-weight:600;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+h2{font-family:'Syne',sans-serif;font-size:clamp(26px,4vw,40px);font-weight:700;margin-bottom:12px}
+.section-sub{font-size:16px;color:var(--muted);margin-bottom:40px;font-weight:300}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center}
+.step-num{width:36px;height:36px;border-radius:50%;background:rgba(124,92,252,.15);border:1px solid rgba(124,92,252,.3);color:var(--accent2);font-family:'Syne',sans-serif;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.step-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:6px}
+.step-desc{font-size:12px;color:var(--muted);line-height:1.6}
+footer{border-top:1px solid var(--border);padding:32px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.footer-copy{font-size:13px;color:var(--muted)}
+.footer-links{display:flex;gap:20px}
+.footer-links a{font-size:13px;color:var(--muted);text-decoration:none}
+.footer-links a:hover{color:var(--text)}
+@media(max-width:700px){
+  .app-body,.plans-grid,.steps-grid,.stats-row{grid-template-columns:1fr}
+  .steps-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <nav>
+    <div class="logo">BioGenius AI</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span id="nav-user" style="font-size:13px;color:var(--muted);display:none"></span>
+      <button class="btn-primary" id="nav-cta" style="padding:8px 18px;font-size:13px" onclick="openModal('signup')">Começar Grátis</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-pill">✦ IA gerando renda enquanto você dorme</div>
+    <h1>Bio profissional<br><span>perfeita em segundos</span></h1>
+    <p class="hero-sub">IA que escreve sua bio ideal para LinkedIn, Instagram, GitHub e mais. Experimente grátis — sem cartão.</p>
+    <div class="cta-row">
+      <button class="btn-primary" onclick="openModal('signup')">Criar Bio Grátis Agora</button>
+      <button class="btn-ghost" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Ver Planos</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">50k+</div><div class="stat-label">bios geradas</div></div>
+      <div class="stat-card"><div class="stat-num">4.9★</div><div class="stat-label">avaliação média</div></div>
+      <div class="stat-card"><div class="stat-num">2min</div><div class="stat-label">tempo médio</div></div>
+    </div>
+  </section>
+
+  <!-- GERADOR -->
+  <section style="margin-bottom:80px">
+    <div style="text-align:center;margin-bottom:32px">
+      <div class="section-label">Produto ao vivo</div>
+      <h2>Experimente agora</h2>
+      <p class="section-sub">Preencha, clique e receba sua bio profissional em segundos</p>
+    </div>
+    <div class="app-wrapper">
+      <div class="app-header">
+        <div class="dot" style="background:#FF5F56"></div>
+        <div class="dot" style="background:#FFBD2E"></div>
+        <div class="dot" style="background:#27C93F"></div>
+        <span style="font-size:12px;color:var(--muted);margin-left:8px">biogenius.app — Gerador de Bio com IA</span>
+      </div>
+      <div class="app-body">
+        <div>
+          <div class="input-group">
+            <div class="input-label">Seu nome</div>
+            <input id="inp-name" class="input-field" placeholder="Ex: Ana Paula Silva">
+          </div>
+          <div class="input-group">
+            <div class="input-label">Profissão / área</div>
+            <input id="inp-job" class="input-field" placeholder="Ex: Designer UX, Médica, Desenvolvedor">
+          </div>
+          <div class="input-group">
+            <div class="input-label">3 habilidades principais</div>
+            <input id="inp-skills" class="input-field" placeholder="Ex: Figma, pesquisa de usuário, liderança">
+          </div>
+          <div class="input-group">
+            <div class="input-label">Plataforma de destino</div>
+            <select id="inp-platform" class="input-field">
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Twitter/X">Twitter / X</option>
+              <option value="GitHub">GitHub</option>
+              <option value="portfólio pessoal">Site / Portfólio</option>
+              <option value="Currículo">Currículo</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <div class="input-label">Tom de voz</div>
+            <div class="tone-selector">
+              <button class="tone-btn active" data-tone="profissional">Profissional</button>
+              <button class="tone-btn" data-tone="criativo">Criativo</button>
+              <button class="tone-btn" data-tone="descontraído">Casual</button>
+            </div>
+          </div>
+          <button class="generate-btn" id="gen-btn" onclick="generateBio()">✦ Gerar Bio com IA</button>
+          <div id="uses-info" style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px">
+            <span id="uses-text">3 gerações gratuitas disponíveis</span>
+          </div>
+          <div class="uses-bar"><div class="uses-fill" id="uses-fill" style="width:100%"></div></div>
+        </div>
+        <div>
+          <div class="output-panel" id="output-panel">
+            <div class="output-placeholder" id="output-placeholder">← Preencha os campos e clique em Gerar Bio</div>
+            <div class="loading-dots" id="loading"><span></span><span></span><span></span>
+              <p style="font-size:13px;color:var(--muted);margin-top:12px">Gerando sua bio perfeita...</p>
+            </div>
+            <div class="output-text" id="output-text"></div>
+          </div>
+          <div id="output-actions" style="display:none;gap:8px;margin-top:12px;display:none">
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="output-btn" onclick="copyBio()">📋 Copiar</button>
+              <button class="output-btn gold" onclick="openModal('pro')">✦ Upgrade Pro</button>
+            </div>
+          </div>
+          <div id="upgrade-notice" style="display:none;background:rgba(245,197,66,.06);border:1px solid rgba(245,197,66,.2);border-radius:10px;padding:12px;text-align:center;font-size:13px;margin-top:12px;color:var(--gold)">
+            ✦ Desbloqueie gerações ilimitadas e 3 variações com o <strong>Pro</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" style="margin-bottom:80px">
+    <div style="text-align:center;margin-bottom:40px">
+      <div class="section-label">Planos</div>
+      <h2>Escolha seu plano</h2>
+      <p class="section-sub">Comece grátis, faça upgrade quando precisar</p>
+    </div>
+    <div class="plans-grid">
+      <div class="plan-card">
+        <div class="plan-name">Grátis</div>
+        <div class="plan-price">R$0<span>/mês</span></div>
+        <div class="plan-desc">Para experimentar</div>
+        <ul class="plan-features">
+          <li>3 gerações por mês</li>
+          <li>LinkedIn e Instagram</li>
+          <li>1 tom de voz</li>
+          <li class="locked">Variações múltiplas</li>
+          <li class="locked">Exportar PDF/DOCX</li>
+          <li class="locked">Sem marca d'água</li>
+        </ul>
+        <button class="plan-cta outline" onclick="openModal('signup')">Começar Grátis</button>
+      </div>
+      <div class="plan-card featured">
+        <div class="featured-badge">✦ Mais popular</div>
+        <div class="plan-name" style="color:var(--accent2)">Pro</div>
+        <div class="plan-price" style="background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent">R$29<span style="color:var(--muted)">/mês</span></div>
+        <div class="plan-desc">Para profissionais sérios</div>
+        <ul class="plan-features">
+          <li>Gerações ilimitadas</li>
+          <li>Todas as plataformas</li>
+          <li>5 tons de voz</li>
+          <li>3 variações por geração</li>
+          <li>Exportar PDF / DOCX / TXT</li>
+          <li>Sem marca d'água</li>
+        </ul>
+        <button class="plan-cta filled" onclick="openModal('pro')">Assinar Pro — R$29/mês</button>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name" style="color:var(--gold)">Business</div>
+        <div class="plan-price" style="color:var(--gold)">R$97<span style="color:var(--muted)">/mês</span></div>
+        <div class="plan-desc">Para agências e times</div>
+        <ul class="plan-features">
+          <li>Até 20 usuários</li>
+          <li>API de integração</li>
+          <li>Geração em lote (CSV)</li>
+          <li>White label</li>
+          <li>Suporte prioritário</li>
+          <li>Dashboard analytics</li>
+        </ul>
+        <button class="plan-cta gold-cta" onclick="openModal('business')">Contratar Business</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section style="margin-bottom:80px">
+    <div style="text-align:center;margin-bottom:32px">
+      <div class="section-label">Como funciona</div>
+      <h2>Automação total em 4 passos</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><div class="step-title">Preencha</div><div class="step-desc">Informe seu nome, profissão, habilidades e a plataforma desejada</div></div>
+      <div class="step-card"><div class="step-num">2</div><div class="step-title">IA Gera</div><div class="step-desc">Nossa IA cria uma bio personalizada e profissional em segundos</div></div>
+      <div class="step-card"><div class="step-num">3</div><div class="step-title">Refine</div><div class="step-desc">Ajuste o tom, peça variações ou exporte diretamente (plano Pro)</div></div>
+      <div class="step-card"><div class="step-num">4</div><div class="step-title">Publique</div><div class="step-desc">Cole no LinkedIn, Instagram ou onde precisar e comece a se destacar</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-copy">© 2025 BioGenius AI — Todos os direitos reservados</div>
+    <div class="footer-links">
+      <a href="/termos">Termos de Uso</a>
+      <a href="/privacidade">Privacidade</a>
+      <a href="mailto:suporte@biogenius.app">Suporte</a>
+    </div>
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CONFIGURAÇÃO — substitua com seus valores reais
+// ============================================================
+const CONFIG = {
+  ANTHROPIC_API_KEY: 'SUA_CHAVE_ANTHROPIC_AQUI', // NUNCA exponha em produção — use backend!
+  STRIPE_PUBLIC_KEY: 'pk_live_SUA_CHAVE_STRIPE_PUBLICA',
+  PRICE_PRO_ID: 'price_SEU_PRICE_ID_PRO',        // R$29/mês no Stripe
+  PRICE_BIZ_ID: 'price_SEU_PRICE_ID_BUSINESS',   // R$97/mês no Stripe
+  BACKEND_URL: 'https://sua-api.vercel.app',      // URL do seu backend
+};
+// ============================================================
+
+let usesLeft = 3;
+let selectedTone = 'profissional';
+let generatedBio = '';
+let stripe = null;
+let cardElement = null;
+let currentUser = null;
+
+// Inicializar Stripe
+try {
+  stripe = Stripe(CONFIG.STRIPE_PUBLIC_KEY);
+} catch(e) {
+  console.warn('Stripe não inicializado:', e);
+}
+
+// Gerenciamento de usuário (localStorage para demo; use backend real em produção)
+function loadUser() {
+  try {
+    const saved = localStorage.getItem('bg_user');
+    if(saved) {
+      currentUser = JSON.parse(saved);
+      document.getElementById('nav-cta').textContent = '✦ Dashboard';
+      document.getElementById('nav-cta').onclick = () => openModal('dashboard');
+      if(currentUser.name) {
+        const el = document.getElementById('nav-user');
+        el.style.display = 'block';
+        el.textContent = 'Olá, ' + currentUser.name.split(' ')[0];
+      }
+      if(currentUser.plan === 'pro' || currentUser.plan === 'business') {
+        usesLeft = Infinity;
+        updateUsesDisplay();
+      } else {
+        usesLeft = currentUser.usesLeft ?? 3;
+        updateUsesDisplay();
+      }
+    }
+  } catch(e) {}
+}
+
+function saveUser(userData) {
+  currentUser = userData;
+  localStorage.setItem('bg_user', JSON.stringify(userData));
+}
+
+// Tom de voz
+document.querySelectorAll('.tone-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedTone = btn.dataset.tone;
+  });
+});
+
+// GERAR BIO
+async function generateBio() {
+  const name = document.getElementById('inp-name').value.trim();
+  const job = document.getElementById('inp-job').value.trim();
+  const skills = document.getElementById('inp-skills').value.trim();
+  const platform = document.getElementById('inp-platform').value;
+
+  if(!name || !job) { showToast('Preencha pelo menos nome e profissão!', false); return; }
+
+  if(usesLeft <= 0) { openModal('pro'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true;
+  btn.textContent = 'Gerando...';
+  document.getElementById('output-placeholder').style.display = 'none';
+  document.getElementById('output-text').style.display = 'none';
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('output-actions').style.display = 'none';
+  document.getElementById('upgrade-notice').style.display = 'none';
+
+  const isPro = currentUser?.plan === 'pro' || currentUser?.plan === 'business';
+
+  try {
+    // Em produção: chame seu backend em vez da API diretamente
+    // const res = await fetch(CONFIG.BACKEND_URL + '/generate', {...})
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': CONFIG.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: isPro ? 1500 : 600,
+        messages: [{
+          role: 'user',
+          content: `Você é especialista em copywriting e marca pessoal. Crie uma bio profissional.
+
+Nome: ${name}
+Profissão: ${job}
+Habilidades: ${skills || 'não informadas'}
+Plataforma: ${platform}
+Tom: ${selectedTone}
+${isPro ? 'Gere 3 variações separadas por "---". Cada uma com abordagem diferente.' : 'Gere 1 bio concisa, máximo 3 parágrafos.'}
+
+Escreva APENAS a bio, sem explicações. Português brasileiro.`
+        }]
+      })
+    });
+
+    const data = await response.json();
+    if(data.error) throw new Error(data.error.message);
+
+    generatedBio = data.content?.[0]?.text || '';
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('output-text').style.display = 'block';
+    document.getElementById('output-text').textContent = generatedBio;
+    document.getElementById('output-actions').style.display = 'block';
+
+    if(!isPro) {
+      usesLeft--;
+      if(currentUser) { currentUser.usesLeft = usesLeft; saveUser(currentUser); }
+      updateUsesDisplay();
+      if(usesLeft === 0) document.getElementById('upgrade-notice').style.display = 'block';
+    }
+    showToast('Bio gerada com sucesso! ✓', true);
+  } catch(err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('output-placeholder').style.display = 'block';
+    document.getElementById('output-placeholder').textContent = 'Erro ao gerar. Verifique sua conexão e tente novamente.';
+    showToast('Erro: ' + err.message, false);
+    console.error(err);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '✦ Gerar Bio com IA';
+}
+
+function updateUsesDisplay() {
+  const txt = document.getElementById('uses-text');
+  const fill = document.getElementById('uses-fill');
+  if(usesLeft === Infinity) {
+    txt.innerHTML = '<span style="color:var(--accent2)">✦ Pro — gerações ilimitadas</span>';
+    fill.style.width = '100%';
+    fill.style.background = 'linear-gradient(90deg,#3DD68C,#7FFFA0)';
+  } else if(usesLeft > 0) {
+    txt.innerHTML = `<strong>${usesLeft}</strong> geração${usesLeft > 1 ? 'ões' : ''} gratuita${usesLeft > 1 ? 's' : ''} restante${usesLeft > 1 ? 's' : ''}`;
+    fill.style.width = (usesLeft / 3 * 100) + '%';
+  } else {
+    txt.innerHTML = '<span style="color:var(--danger)">Limite atingido — faça upgrade</span>';
+    fill.style.width = '0%';
+  }
+}
+
+function copyBio() {
+  navigator.clipboard.writeText(generatedBio).then(() => showToast('Bio copiada!', true));
+}
+
+// MODAIS
+function openModal(type) {
+  const modal = document.getElementById('modal');
+  const content = document.getElementById('modal-content');
+
+  if(type === 'signup') {
+    content.innerHTML = `
+      <h3>Criar conta grátis</h3>
+      <p>Comece com 3 gerações gratuitas por mês. Sem cartão de crédito.</p>
+      <input class="modal-input" id="m-name" placeholder="Seu nome completo">
+      <input class="modal-input" id="m-email" placeholder="seu@email.com" type="email">
+      <input class="modal-input" id="m-pass" placeholder="Criar senha (mín. 6 caracteres)" type="password">
+      <button class="modal-submit" onclick="handleSignup()">Criar Conta Grátis →</button>
+      <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:12px">Ao criar conta, você aceita os <a href="/termos" style="color:var(--accent)">Termos de Uso</a>.</p>
+    `;
+  } else if(type === 'pro') {
+    content.innerHTML = `
+      <h3 style="color:var(--accent2)">✦ Assinar Pro</h3>
+      <p>Gerações ilimitadas + 3 variações + exportação por <strong style="color:var(--text)">R$29/mês</strong>. Cancele quando quiser.</p>
+      <input class="modal-input" id="m-pro-email" placeholder="seu@email.com" type="email">
+      <input class="modal-input" id="m-pro-name" placeholder="Nome no cartão">
+      <div id="card-element"></div>
+      <div id="card-errors" style="color:var(--danger);font-size:13px;margin-bottom:12px;display:none"></div>
+      <button class="modal-submit" id="pro-submit" onclick="handleStripePayment('pro')">Assinar Pro — R$29/mês →</button>
+      <div class="stripe-badge" style="margin-top:10px;font-size:12px;color:var(--muted);text-align:center">🔒 Pagamento seguro via Stripe. Cancele a qualquer momento.</div>
+    `;
+    initStripeCard();
+  } else if(type === 'business') {
+    content.innerHTML = `
+      <h3 style="color:var(--gold)">Business Plan</h3>
+      <p>Para agências e times. API, white label e suporte VIP por <strong style="color:var(--text)">R$97/mês</strong>.</p>
+      <input class="modal-input" id="m-biz-email" placeholder="E-mail corporativo" type="email">
+      <input class="modal-input" id="m-biz-name" placeholder="Nome da empresa">
+      <input class="modal-input" id="m-biz-phone" placeholder="WhatsApp (para onboarding)">
+      <div id="card-element"></div>
+      <div id="card-errors" style="color:var(--danger);font-size:13px;margin-bottom:12px;display:none"></div>
+      <button class="modal-submit" id="biz-submit" onclick="handleStripePayment('business')" style="background:linear-gradient(135deg,#F5C542,#E8A020);color:#1a1200">Contratar Business — R$97/mês →</button>
+      <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">Nossa equipe entra em contato em até 2h úteis para onboarding.</p>
+    `;
+    initStripeCard();
+  }
+  modal.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  cardElement = null;
+}
+
+document.getElementById('modal').addEventListener('click', e => {
+  if(e.target === document.getElementById('modal')) closeModal();
+});
+
+function initStripeCard() {
+  if(!stripe) return;
+  setTimeout(() => {
+    const elements = stripe.elements({ appearance: { theme: 'night', variables: { colorPrimary: '#7C5CFC', colorBackground: '#0A0A0F', fontFamily: 'DM Sans, sans-serif' } } });
+    cardElement = elements.create('card');
+    const el = document.getElementById('card-element');
+    if(el) cardElement.mount('#card-element');
+    cardElement.on('change', e => {
+      const err = document.getElementById('card-errors');
+      if(e.error) { err.textContent = e.error.message; err.style.display = 'block'; }
+      else err.style.display = 'none';
+    });
+  }, 100);
+}
+
+async function handleSignup() {
+  const name = document.getElementById('m-name')?.value.trim();
+  const email = document.getElementById('m-email')?.value.trim();
+  const pass = document.getElementById('m-pass')?.value;
+  if(!name || !email || !pass) { showToast('Preencha todos os campos', false); return; }
+  if(pass.length < 6) { showToast('Senha muito curta', false); return; }
+  // Em produção: chamar POST /api/auth/signup
+  saveUser({ name, email, plan: 'free', usesLeft: 3 });
+  closeModal();
+  loadUser();
+  showToast('Conta criada! Bem-vindo(a), ' + name.split(' ')[0] + '! 🎉', true);
+}
+
+async function handleStripePayment(planType) {
+  if(!stripe || !cardElement) {
+    showToast('Processando... (integre seu backend Stripe)', true);
+    closeModal();
+    return;
+  }
+  const submitBtn = document.getElementById(planType === 'pro' ? 'pro-submit' : 'biz-submit');
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Processando...';
+
+  try {
+    const { paymentMethod, error } = await stripe.createPaymentMethod({
+      type: 'card',
+      card: cardElement,
+      billing_details: {
+        name: document.getElementById(planType === 'pro' ? 'm-pro-name' : 'm-biz-name')?.value,
+        email: document.getElementById(planType === 'pro' ? 'm-pro-email' : 'm-biz-email')?.value,
+      }
+    });
+    if(error) throw error;
+
+    // Em produção: enviar paymentMethod.id para seu backend
+    // const res = await fetch(CONFIG.BACKEND_URL + '/subscribe', {
+    //   method: 'POST',
+    //   headers: { 'Content-Type': 'application/json' },
+    //   body: JSON.stringify({ paymentMethodId: paymentMethod.id, priceId: planType === 'pro' ? CONFIG.PRICE_PRO_ID : CONFIG.PRICE_BIZ_ID, email: ... })
+    // });
+
+    if(currentUser) {
+      currentUser.plan = planType;
+      saveUser(currentUser);
+    }
+    closeModal();
+    loadUser();
+    showToast('Assinatura ativada! Bem-vindo ao ' + (planType === 'pro' ? 'Pro ✦' : 'Business 🏆'), true);
+  } catch(err) {
+    const errEl = document.getElementById('card-errors');
+    if(errEl) { errEl.textContent = err.message; errEl.style.display = 'block'; }
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Tentar novamente';
+  }
+}
+
+function showToast(msg, success) {
+  const t = document.getElementById('toast');
+  t.textContent = (success ? '✓ ' : '⚠ ') + msg;
+  t.className = 'toast ' + (success ? 'success' : '') + ' show';
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+loadUser();
+</script>
+</body>
+</html>
